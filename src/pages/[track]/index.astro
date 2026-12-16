@@ -1,0 +1,47 @@
+---
+import { course, trackPaths } from "../../lib/course";
+const { base, name, lessons, url } = course(Astro.url.pathname);
+export const getStaticPaths = trackPaths;
+import Layout from "../../components/Layout.astro";
+import Modules from "../../components/Modules.astro";
+import Results from "../../components/Results.astro";
+---
+
+<Layout title={name}>
+  <section
+    class="hero"
+    data-base={base}
+    data-lessons={JSON.stringify(
+      lessons.map((l) => ({
+        id: l.id,
+        title: l.data.title,
+        url: url(l),
+        goal: l.data.objectives[0],
+      })),
+    )}
+  >
+    <small>Recommended next</small>
+    <h2></h2>
+    <p></p>
+    <a class="button"></a>
+  </section>
+  <div class="row">
+    <h2>Your modules</h2>
+    <a href={base + "/learn/"}>All lessons →</a>
+  </div>
+  <Modules />
+  <Results />
+</Layout>
+<script>
+  import { state } from "../../lib/storage";
+  const hero = document.querySelector<HTMLElement>(".hero")!;
+  const items: { id: string; title: string; url: string; goal: string }[] =
+    JSON.parse(hero.dataset.lessons!);
+  const item = items.find((l) => !state.completedLessonIds.includes(l.id));
+  hero.querySelector("h2")!.textContent = item?.title ?? "Test your recall";
+  hero.querySelector("p")!.textContent =
+    (item?.goal ?? "Practice across all modules") + ".";
+  const link = hero.querySelector("a")!;
+  link.href = item?.url ?? hero.dataset.base + "/practice/";
+  link.textContent = item ? "Start lesson →" : "Practice →";
+</script>

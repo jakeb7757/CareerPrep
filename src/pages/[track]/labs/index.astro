@@ -1,0 +1,20 @@
+---
+import { course, trackPaths } from "../../../lib/course";
+const { base, labs } = course(Astro.url.pathname);
+export const getStaticPaths = trackPaths;
+import Layout from "../../../components/Layout.astro";
+---
+
+<Layout title="Offline labs">
+  <div class="grid">
+    {labs.map(({ id, data: d }) => (
+      <section>
+        <small data-status={id}>{d.estimatedMinutes} min</small>
+        <h2>
+          <a href={base + "/labs/" + id + "/"}>{d.title}</a>
+        </h2>
+        {d.objective}
+      </section>
+    ))}
+  </div>
+</Layout>

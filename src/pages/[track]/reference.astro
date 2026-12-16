@@ -1,0 +1,15 @@
+---
+import { course, trackPaths } from "../../lib/course";
+import Layout from "../../components/Layout.astro";
+export const getStaticPaths = trackPaths;
+const { reference } = course(Astro.url.pathname);
+---
+
+<Layout title="Field reference">
+  {reference.map((item) => (
+    <section>
+      <h2>{item.title}</h2>
+      <p style="white-space:pre-wrap">{item.body}</p>
+    </section>
+  ))}
+</Layout>

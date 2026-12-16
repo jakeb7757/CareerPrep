@@ -1,0 +1,69 @@
+---
+import { course, trackPaths } from "../../lib/course";
+const { name } = course(Astro.url.pathname);
+export const getStaticPaths = trackPaths;
+import Benchmark from "../../components/Benchmark.astro";
+import Layout from "../../components/Layout.astro";
+import Results from "../../components/Results.astro";
+import Modules from "../../components/Modules.astro";
+---
+
+<Layout title="Progress">
+  <Benchmark />
+  <Results full />
+  <Modules />
+  <section>
+    <h2>{name} backup</h2>
+    <p>
+      Browser data is local to this profile and address. Import replaces only
+      this track’s progress after confirmation. Maximum file size 2 MiB.
+    </p>
+    <button id="export">Export JSON</button>
+    <label>
+      Import JSON <input type="file" accept=".json" id="import" />
+    </label>
+    <button class="secondary" id="reset">
+      Reset progress
+    </button>
+    <p role="alert" id="error"></p>
+  </section>
+</Layout>
+<script>
+  import { state, catalog, save, track } from "../../lib/storage";
+  import { fresh, parse, type Progress } from "../../lib/study";
+  const input = document.querySelector<HTMLInputElement>("#import")!;
+  function replace(next: Progress, message: string) {
+    if (confirm(message) && save(next)) location.reload();
+  }
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 2097152) throw Error();
+      replace(
+        parse(await file.text(), catalog, true),
+        "Replace this track’s progress and settings with this backup?",
+      );
+    } catch {
+      document.querySelector("#error")!.textContent =
+        "Invalid, incompatible or oversized file. Existing data unchanged.";
+    }
+    input.value = "";
+  };
+  document
+    .querySelector("#reset")!
+    .addEventListener("click", () =>
+      replace(fresh(), "Erase this track’s progress and settings?"),
+    );
+  document.querySelector("#export")!.addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.download = track.toLowerCase() + ".json";
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ ...state, track })], {
+        type: "application/json",
+      }),
+    );
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+</script>

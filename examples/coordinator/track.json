@@ -1,0 +1,13 @@
+{
+  "name": "Project coordinator",
+  "description": "Practice explaining individual contributions to a team project.",
+  "benchmarkLessons": ["ownership"],
+  "modules": [
+    {
+      "id": "communication",
+      "title": "Project communication",
+      "description": "Explain decisions and evidence in a short interview answer.",
+      "jobResponsibilities": ["Stakeholder updates", "Project handoffs"]
+    }
+  ]
+}

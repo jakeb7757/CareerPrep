@@ -1,0 +1,22 @@
+---
+import { trackPaths } from "../../lib/course";
+
+export const getStaticPaths = trackPaths;
+import Layout from "../../components/Layout.astro";
+import Quiz from "../../components/Quiz.astro";
+---
+
+<Layout title="Interview rehearsal">
+  <p>
+    Work closed-book. Ask a clarifying question, explain your evidence and say
+    what would change your recommendation. Speak aloud or type your answer. The
+    optional timer prompts you to finish and never reveals answers
+    automatically.
+  </p>
+  <p>
+    Compare your attempt with the rubric and rate it from 0 to 5. Only your
+    self-rating is saved. No audio is recorded. These are original practice
+    situations.
+  </p>
+  <Quiz interview />
+</Layout>

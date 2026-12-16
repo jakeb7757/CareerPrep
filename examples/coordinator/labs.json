@@ -1,0 +1,21 @@
+[
+  {
+    "id": "schedule",
+    "title": "Rewrite a handoff",
+    "prerequisites": "ownership",
+    "estimatedMinutes": 6,
+    "objective": "Give a 45-second account of a schedule correction.",
+    "safetyNotes": "Use the fictional records only.",
+    "evidence": "Monday · You spotted a double booking.\nTuesday · Organizer approved a change.\nWednesday · You distributed it.\nFriday · Original deadline.",
+    "prompts": [
+      "Separate your actions from the organizer’s decision. Which result can you verify?"
+    ],
+    "hints": [
+      "Identify who had approval authority.",
+      "Compare distribution time to the deadline."
+    ],
+    "solution": "I identified a double booking and requested a correction. Once the organizer approved it, I distributed the revision two days before the deadline. Delivery records would be needed to confirm receipt.",
+    "reflection": "What would change if the update had bounced?",
+    "cleanup": "Discard your practice notes."
+  }
+]

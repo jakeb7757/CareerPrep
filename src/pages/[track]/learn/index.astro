@@ -1,0 +1,10 @@
+---
+import { trackPaths } from "../../../lib/course";
+export const getStaticPaths = trackPaths;
+import Layout from "../../../components/Layout.astro";
+import Modules from "../../../components/Modules.astro";
+---
+
+<Layout title="Lessons">
+  <Modules expanded />
+</Layout>

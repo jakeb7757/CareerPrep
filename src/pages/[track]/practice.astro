@@ -1,0 +1,25 @@
+---
+import { trackPaths } from "../../lib/course";
+
+export const getStaticPaths = trackPaths;
+import Layout from "../../components/Layout.astro";
+import Quiz from "../../components/Quiz.astro";
+---
+
+<Layout title="Practice">
+  <p>
+    Sessions use up to the requested number of available questions. A correct
+    retry clears a miss.
+  </p>
+  <details>
+    <summary>How the readiness assessment works</summary>
+    <p>
+      Start before using up the question bank. Lesson checks use one objective
+      in each lesson, leaving additional items unseen. Regular practice can use
+      those too. The assessment draws 30 unused questions across modules and
+      resumes from saved answers. A timer never submits for you. If too few
+      fresh items remain, use regular practice for review.
+    </p>
+  </details>
+  <Quiz />
+</Layout>

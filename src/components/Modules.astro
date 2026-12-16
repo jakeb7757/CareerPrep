@@ -1,0 +1,45 @@
+---
+import { course } from "../lib/course";
+const { base, lessons, modules, url } = course(Astro.url.pathname);
+const { expanded = false } = Astro.props;
+---
+
+<div class:list={{ grid: !expanded }}>
+  {modules.map((m) => {
+    const group = lessons.filter((l) => l.data.moduleId === m.id);
+    return (
+      <section data-module={JSON.stringify(group.map((l) => l.id))}>
+        <div class="row">
+          <small>Module {String(m.order).padStart(2, "0")}</small>
+          <strong class="count"></strong>
+        </div>
+        <h2>
+          <a href={base + "/learn/#" + m.id} id={expanded ? m.id : undefined}>
+            {m.title}
+          </a>
+        </h2>
+        <p>{m.description}</p>
+        {expanded && <p>Job focus · {m.jobResponsibilities.join(", ")}</p>}
+        <progress aria-label={m.title} max={group.length} value="0"></progress>
+        {expanded &&
+          group.map((l) => (
+            <a class="item" href={url(l)}>
+              <span>
+                {l.data.order}. {l.data.title}
+              </span>
+              <span data-status={l.id}>{l.data.estimatedMinutes} min</span>
+            </a>
+          ))}
+      </section>
+    );
+  })}
+</div>
+<script>
+  import { state } from "../lib/storage";
+  document.querySelectorAll<HTMLElement>("[data-module]").forEach((e) => {
+    const ids: string[] = JSON.parse(e.dataset.module!);
+    const n = ids.filter((id) => state.completedLessonIds.includes(id)).length;
+    e.querySelector("progress")!.value = n;
+    e.querySelector(".count")!.textContent = n + " / " + ids.length;
+  });
+</script>

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "verified-result",
+    "lessonId": "ownership",
+    "type": "single",
+    "prompt": "Which result can the coordinator substantiate from the confirmation?",
+    "options": [
+      {
+        "id": "timing",
+        "text": "The venue confirmed before registration.",
+        "reason": "The dated message establishes timing."
+      },
+      {
+        "id": "attendance",
+        "text": "Every volunteer reached the correct room.",
+        "reason": "A booking confirmation does not record attendance."
+      }
+    ],
+    "correctOptionIds": ["timing"]
+  },
+  {
+    "id": "personal-actions",
+    "lessonId": "ownership",
+    "type": "multiple",
+    "prompt": "Which actions show direct personal contribution?",
+    "options": [
+      {
+        "id": "checked",
+        "text": "I compared the bookings.",
+        "reason": "This identifies an individual check."
+      },
+      {
+        "id": "called",
+        "text": "I contacted the venue.",
+        "reason": "This describes a specific intervention."
+      },
+      {
+        "id": "team",
+        "text": "Our event ran smoothly.",
+        "reason": "A group outcome does not describe the speaker’s action."
+      }
+    ],
+    "correctOptionIds": ["checked", "called"]
+  },
+  {
+    "id": "handoff",
+    "lessonId": "ownership",
+    "type": "scenario",
+    "prompt": "Your team delivered a schedule early. You reviewed conflicts and a colleague published it. Explain your role.",
+    "modelAnswer": "The team needed a reliable schedule by Friday. I checked for conflicts and flagged two overlaps for the organizer to resolve. My colleague published the revised schedule on Thursday. I would verify the date against the sent notice.",
+    "rubric": [
+      "Identify your task",
+      "Credit the publisher",
+      "Support the timing claim"
+    ],
+    "error": "Claiming sole credit for publication",
+    "follow": "How would you measure whether recipients saw the change?"
+  }
+]

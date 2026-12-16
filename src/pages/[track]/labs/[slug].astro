@@ -1,0 +1,47 @@
+---
+import { course, tracks } from "../../../lib/course";
+const { lessons, url } = course(Astro.url.pathname);
+import Layout from "../../../components/Layout.astro";
+
+export function getStaticPaths() {
+  return tracks.flatMap((track) =>
+    course("/" + track + "/").labs.map((l) => ({
+      params: { track, slug: l.id },
+      props: { lab: l },
+    })),
+  );
+}
+const { id, data: d } = Astro.props.lab;
+const l = lessons.find((l) => l.id === d.prerequisites)!;
+---
+
+<Layout title={d.title}>
+  <article>
+    <small>
+      {d.estimatedMinutes} min · First read <a href={url(l)}>{l.data.title}</a>
+    </small>
+    <h2>{d.objective}</h2>
+    {d.safetyNotes}
+    <pre>{d.evidence}</pre>
+    {d.prompts.map((p) => (
+      <p>{p}</p>
+    ))}
+    {d.hints.map((h, i) => (
+      <details>
+        <summary>Hint {i + 1}</summary>
+        {h}
+      </details>
+    ))}
+    <details>
+      <summary>Solution</summary>
+      {d.solution}
+    </details>
+    <h3>Reflect</h3>
+    {d.reflection}
+    <p>{d.cleanup}</p>
+    <button data-kind="lab" data-complete={id}>
+      Mark complete
+    </button>{" "}
+    (self-reported)
+  </article>
+</Layout>

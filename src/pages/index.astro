@@ -1,0 +1,83 @@
+---
+import "../style.css";
+import { courses } from "../lib/course";
+const prompt =
+  "Read AGENTS.md and CONTENT_GENERATION.md. Create and verify a complete new CareerPrep track for the job description below. Preserve existing tracks.\n\nJob description:\n";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CareerPrep · Interview practice</title>
+  </head>
+  <body>
+    <main class="home">
+      <div class="caption">CareerPrep / Interview practice</div>
+      <h1>
+        {courses.length ? "Choose a track" : "Build your first study track"}
+      </h1>
+      <div class="grid">
+        {courses.map((c) => (
+          <section>
+            <small>
+              {c.modules.length} modules · {c.lessons.length} lessons
+            </small>
+            <h2>
+              <a href={c.base + "/"}>{c.name}</a>
+            </h2>
+            <p>{c.description}</p>
+            <a class="button" href={c.base + "/"}>
+              Open track →
+            </a>
+          </section>
+        ))}
+      </div>
+      <section>
+        <h2>
+          {courses.length
+            ? "Add another track"
+            : "From a job posting to a practice interview"}
+        </h2>
+        <p>
+          Open your copy of this repository in a coding agent. Copy the prompt
+          below into its chat and append the job description. Remove private
+          details first.
+        </p>
+        <pre id="prompt">{prompt}</pre>
+        <button>Copy prompt</button>
+        <span role="status"></span>
+        <p>
+          When the agent finishes, run <code>docker compose up -d --build</code>{" "}
+          in the project directory and refresh this page. Your new lessons,
+          practice questions and labs will appear here.
+        </p>
+      </section>
+      <footer>Self-hosted · Study progress stays in this browser</footer>
+    </main>
+    <script>
+      document.querySelector("button")!.onclick = async () => {
+        const status = document.querySelector("[role=status]")!;
+        try {
+          await navigator.clipboard.writeText(
+            document.querySelector("pre")!.textContent!,
+          );
+          status.textContent = "Copied";
+        } catch {
+          status.textContent = "Select the prompt above and copy it manually.";
+        }
+      };
+    </script>
+  </body>
+</html>
+<style>
+  .home {
+    margin: auto;
+    max-width: 920px;
+    padding: 8vh 5vw;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+</style>

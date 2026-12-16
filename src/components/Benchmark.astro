@@ -1,0 +1,130 @@
+---
+import { course } from "../lib/course";
+const { base, lessons, labs, cards, url, questions, cases } = course(
+  Astro.url.pathname,
+);
+const scenarios = cases.map((id) => {
+  const l = lessons.find((l) => l.id === id)!;
+  return {
+    title: l.data.title,
+    id: questions.find(
+      (q) => q.data.type === "scenario" && q.data.lessonId === id,
+    )!.id,
+  };
+});
+---
+
+<section id="benchmark" data-scenarios={JSON.stringify(scenarios)}>
+  <h2>Readiness check</h2>
+  <p>
+    A personal study benchmark. This does not predict hiring or certify
+    competence. The scenario scores are your own assessments.
+  </p>
+  <div id="targets"></div>
+  <p id="sample"></p>
+  <a href={base + "/practice/?mode=assessment"}>
+    Start or resume a fresh mixed assessment →
+  </a>
+  <p>
+    <a href={base + "/interview/?mode=benchmark"}>
+      Rehearse the benchmark scenarios →
+    </a>
+  </p>
+</section>
+<section>
+  <h2>Review queue</h2>
+  <p>
+    <a href={base + "/flashcards/"}>Review flashcards →</a> ·{" "}
+    <a href={base + "/practice/?mode=missed"}>Retry missed questions →</a>
+  </p>
+  <details>
+    <summary>Card schedule</summary>
+    <div
+      id="schedule"
+      data-list={JSON.stringify(
+        cards.map((c) => ({
+          id: c.id,
+          front: c.data.front,
+          href: url(lessons.find((l) => l.id === c.data.lessonId)!),
+        })),
+      )}
+    ></div>
+  </details>
+  <details>
+    <summary>Lab checklist · self-reported</summary>
+    {labs.map((l) => (
+      <a class="item" href={base + "/labs/" + l.id + "/"}>
+        {l.data.title}
+        <span data-status={l.id}>Open</span>
+      </a>
+    ))}
+  </details>
+</section>
+<script>
+  import { state, catalog } from "../lib/storage";
+  import { assessment, accuracy } from "../lib/study";
+  const report = assessment(state.attempts);
+  function target(label: string, value: string, met: boolean) {
+    const line = document.createElement("div");
+    line.className = "item";
+    line.textContent = (met ? "✓ " : "") + label;
+    const info = document.createElement("span");
+    info.textContent = value;
+    line.append(info);
+    document.querySelector("#targets")!.append(line);
+  }
+  for (const [label, done, total] of [
+    [
+      "All core lessons",
+      state.completedLessonIds.length,
+      catalog.lessons.length,
+    ],
+    ["All labs", state.completedLabIds.length, catalog.labs.length],
+  ] as const)
+    target(label, done + " / " + total, done === total);
+  target(
+    "Latest fresh set · target 80%",
+    report.complete.length
+      ? accuracy(report.complete)
+      : "Need 30 first attempts",
+    report.passed,
+  );
+  const cases: { title: string; id: string }[] = JSON.parse(
+    document.querySelector<HTMLElement>("#benchmark")!.dataset.scenarios!,
+  );
+  for (const c of cases) {
+    const score = state.attempts.findLast(
+      (a) => a.questionId === c.id,
+    )?.selfRating;
+    target(
+      c.title + " · target 4/5",
+      score === undefined ? "No rating" : "Self-rated " + score + "/5",
+      (score ?? 0) >= 4,
+    );
+  }
+  document.querySelector("#sample")!.textContent =
+    report.partial.length +
+    " of 30 in progress. Only unused objective questions count. Retrying a question never changes its first result.";
+  const schedule = document.querySelector<HTMLElement>("#schedule")!;
+  const list: { id: string; front: string; href: string }[] = JSON.parse(
+    schedule.dataset.list!,
+  );
+  const times = new Map(state.reviewRecords.map((r) => [r.cardId, r.dueAt]));
+  for (const card of list.sort(
+    (a, b) => (times.get(a.id) ?? Infinity) - (times.get(b.id) ?? Infinity),
+  )) {
+    const link = document.createElement("a");
+    link.href = card.href;
+    link.className = "item";
+    const due = times.get(card.id);
+    link.textContent =
+      (due === undefined
+        ? "New"
+        : due <= Date.now()
+          ? "Due"
+          : new Date(due).toLocaleString()) +
+      " · " +
+      card.front;
+    schedule.append(link);
+  }
+</script>

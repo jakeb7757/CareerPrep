@@ -1,0 +1,50 @@
+---
+import { course, tracks } from "../../../../lib/course";
+const { base, lessons, url } = course(Astro.url.pathname);
+import Layout from "../../../../components/Layout.astro";
+import Quiz from "../../../../components/Quiz.astro";
+
+export function getStaticPaths() {
+  return tracks.flatMap((track) =>
+    course("/" + track + "/").lessons.map((l, i) => ({
+      params: { track, module: l.data.moduleId, lesson: l.id },
+      props: { l, i },
+    })),
+  );
+}
+const { l, i } = Astro.props;
+const { Content } = l;
+const prev = lessons[i - 1],
+  next = lessons[i + 1];
+---
+
+<Layout title={l.data.title}>
+  <article>
+    <small>
+      Lesson {i + 1} / {lessons.length} · {l.data.estimatedMinutes} min
+    </small>
+    <h2>{l.data.objectives[0]}</h2>
+    <p>
+      Prerequisite · {prev ? <a href={url(prev)}>{prev.data.title}</a> : "None"}
+    </p>
+    <Content />
+    <details>
+      <summary>Sources</summary>
+      {l.data.sources.map((s) => (
+        <p>
+          Verified {s.verified} · <a href={s.href}>{s.title}</a>
+        </p>
+      ))}
+    </details>
+  </article>
+  <h2>Knowledge check</h2>
+  <Quiz lessonId={l.id} />
+  <div class="row">
+    <button data-complete={l.id}>Mark complete</button>
+    {next ? (
+      <a href={url(next)}>Next · {next.data.title} →</a>
+    ) : (
+      <a href={base + "/labs/"}>Start a lab →</a>
+    )}
+  </div>
+</Layout>
