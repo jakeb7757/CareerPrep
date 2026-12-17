@@ -83,7 +83,11 @@ test("install, study, export and restore the sample pack", async ({ page }) => {
   await expect(page.locator("#targets")).toContainText("4/5");
   await expect(page.locator("#targets")).toContainText("1 / 1");
   await expect(page.locator("#scores")).toContainText("1 tried");
+  await page.locator("#theme").click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
   await page.goto("./");
+  const library = await exportLibrary(page);
+  expect(library.progress[0].state.settings.dark).toBe(true);
   const dl = page.waitForEvent("download");
   await page.getByText("Export pack").first().click();
   const path = await (await dl).path();
