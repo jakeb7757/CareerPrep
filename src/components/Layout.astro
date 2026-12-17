@@ -1,19 +1,11 @@
 ---
 import "../style.css";
-import { course, courses } from "../lib/course";
-const { name, base, id, lessons, labs, cards, questions } = course(
-  Astro.url.pathname,
-);
+import { course, courses, courseCatalog } from "../lib/course";
+const current = course(Astro.url.pathname);
+const { name, base, id } = current;
 const { title } = Astro.props;
 import { links } from "../lib/nav";
-const rowId = (r: { id: string }) => r.id;
-const ids = {
-  lessons: lessons.map(rowId),
-  labs: labs.map(rowId),
-  cards: cards.map(rowId),
-  objective: questions.filter((q) => q.data.type !== "scenario").map(rowId),
-  scenario: questions.filter((q) => q.data.type === "scenario").map(rowId),
-};
+const ids = courseCatalog(current);
 ---
 
 <!doctype html>

@@ -125,3 +125,21 @@ export function course(path: string) {
 export function trackPaths() {
   return tracks.map((track) => ({ params: { track } }));
 }
+
+export function courseCatalog({
+  id,
+  lessons,
+  labs,
+  cards,
+  questions,
+}: (typeof courses)[number]) {
+  const rowId = (r: { id: string }) => r.id;
+  return {
+    track: id,
+    lessons: lessons.map(rowId),
+    labs: labs.map(rowId),
+    cards: cards.map(rowId),
+    objective: questions.filter((q) => q.data.type !== "scenario").map(rowId),
+    scenario: questions.filter((q) => q.data.type === "scenario").map(rowId),
+  };
+}

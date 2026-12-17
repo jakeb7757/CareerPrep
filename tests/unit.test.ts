@@ -158,3 +158,62 @@ test("read a deflated pack produced outside the app", async () => {
   await writer.add("assets/counts.csv", new TextReader(assets[0].text));
   expect(await decode(await writer.close())).toEqual(validate(pack));
 });
+
+import { backup, previewRestore } from "../src/lib/snapshot";
+test("library backups preserve assets and detached history, and validate each record", async () => {
+  const empty = { packs: [], progress: new Map<string, string>() };
+  const p = validate(pack);
+  const state = { ...fresh(), completedLessonIds: ["ownership"] };
+  const data = {
+    packs: [p],
+    progress: new Map([
+      ["pack." + p.id, JSON.stringify(state)],
+      ["pack.removed", JSON.stringify(state)],
+    ]),
+  };
+  const file = backup(data, []);
+  const restored = await previewRestore(file, empty, []);
+  expect(restored.progress).toEqual(data.progress);
+  expect(restored.packs).toEqual(data.packs);
+  const original = JSON.parse(await file.text());
+  const record = original.progress[0];
+  for (const patch of [
+    { version: 2 },
+    { packs: [p, p] },
+    { packs: [p, { ...p, id: "other", questions: [] }] },
+    { progress: [record, record] },
+    { progress: [{ ...record, track: "other.settings" }] },
+    {
+      progress: [
+        { ...record, state: { ...state, completedLessonIds: ["missing"] } },
+      ],
+    },
+    {
+      progress: [{ ...record, state: { ...state, settings: { dark: "no" } } }],
+    },
+  ]) {
+    await expect(
+      previewRestore(
+        new Blob([JSON.stringify({ ...original, ...patch })]),
+        empty,
+        [],
+      ),
+    ).rejects.toThrow();
+  }
+  const incompatible = {
+    packs: [],
+    progress: new Map([
+      [
+        "pack." + p.id,
+        JSON.stringify({ ...state, completedLessonIds: ["missing"] }),
+      ],
+    ]),
+  };
+  await expect(
+    previewRestore(
+      backup({ packs: [p], progress: new Map() }, []),
+      incompatible,
+      [],
+    ),
+  ).rejects.toThrow(/incompatible/);
+});

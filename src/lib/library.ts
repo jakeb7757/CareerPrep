@@ -13,7 +13,7 @@ export function catalog(p: Pack) {
   };
 }
 // Resolve writes only after transaction commit. A stale preview may not replace a newer version.
-function transaction<T>(
+export function transaction<T>(
   mode: IDBTransactionMode,
   action: (store: IDBObjectStore, finish: (result: T) => void) => void,
 ) {

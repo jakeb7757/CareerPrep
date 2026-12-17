@@ -7,9 +7,17 @@ Turn a job posting into an interview study track using your own AI tool. CareerP
 1. In your clone run `docker compose up -d --build --wait` and open [CareerPrep](http://127.0.0.1:8090/). To try the study tools immediately, download the sample pack on the home page and import it.
 2. Select **Create a prompt**. Enter the job description and study preferences. Generate the prompt and copy or download it. CareerPrep processes this locally. Remove private details before sharing with your AI provider.
 3. Give the prompt to your preferred AI. Under **Import curriculum**, choose the returned `.careerprep` archive or JSON file, or paste the raw JSON. Check the preview and select **Install track**. No rebuild is needed. If validation fails, send the error and file back to the author for correction. Review sources and answers yourself since validation checks structure and references, not factual accuracy.
-4. Use **Export pack** to share a curriculum. To move your own learning history too, back it up separately from **Progress** and restore it after installing the pack.
+4. Use **Export pack** to share a curriculum. To move your entire library, use **Back up or restore**.
 
 Installed packs use IndexedDB and progress uses local storage. Both are specific to the browser profile and site address, including port. Clearing site data can erase both. Removing a pack retains its progress for reinstallation. A higher version with the same ID can replace a pack when saved progress is compatible. Built-in tracks and imported copies have independent progress.
+
+## Move or recover your library
+
+1. On the home page choose **Back up or restore → Download library backup**. Keep the dated JSON file somewhere private. It is unencrypted and contains your installed packs, including assets, plus completed lessons and labs, quiz attempts, interview ratings, flashcard schedules and theme settings. It excludes the prompt form and job description.
+2. On the destination browser, save a backup of any existing library first. Close other CareerPrep tabs. Choose the file under **Restore from backup** and review the list of additions and replacements.
+3. Select **Restore library** and confirm. Listed packs and progress replace matches by ID, including newer local versions. Unlisted records stay in place. Incompatible histories and malformed backups are rejected. If anything changes during preview, select the file again.
+
+Built-in course content comes from the site. Its history and history for removed packs are included and become usable when the corresponding track is available. Library backups support up to 64 MiB. For larger libraries use individual pack exports and each track’s **Progress** backup. Keep the original files until you verify your restored library.
 
 ## Build a track into the site with a coding agent
 
@@ -67,7 +75,7 @@ npm run preview
 
 ## Storage and deployment
 
-Progress is saved separately per track in localStorage for the current browser profile, hostname, protocol and port. Clearing site data can erase it. Export JSON from each track’s Progress page before changing addresses, devices or content IDs. Import replaces that track’s progress after confirmation. Keep backup files private.
+Progress is saved separately per track in localStorage for the current browser profile, hostname, protocol and port. Clearing site data can erase it. Download a library backup before changing devices or clearing site data. The Progress page also supports a single track’s history. Keep backup files private.
 
 Docker builds static pages with Node 24 and serves them with NGINX. No volume is needed. Use `docker compose ps` to check status and `docker compose down` to stop it. The default address is loopback. To change the port set `CAREERPREP_PORT=8091` in a local `.env` file. Use a distinct Compose project name with `docker compose -p my-study` if running multiple copies. Keep private curricula on a trusted network. The site has no authentication. You can also serve `dist/` from the root of a static host with directory indexes.
 

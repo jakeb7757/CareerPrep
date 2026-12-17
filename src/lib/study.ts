@@ -65,7 +65,11 @@ export type Catalog = {
   objective: string[];
   scenario: string[];
 };
-export function parse(raw: string, c: Catalog, importing = false): Progress {
+export function parse(
+  raw: string,
+  c: Catalog | { track: string; detached: true },
+  importing = false,
+): Progress {
   const { track, ...p }: Progress & { track?: string } = JSON.parse(raw);
   if (
     (track !== undefined && track !== c.track) ||
@@ -74,10 +78,15 @@ export function parse(raw: string, c: Catalog, importing = false): Progress {
     throw Error("Wrong track");
   const only = (obj: object, keys: string[]) =>
     Object.keys(obj).every((k) => keys.includes(k));
-  const ids = (a: string[], allowed: string[]) =>
+  // Removed tracks keep their history. Validate ID syntax until the pack is reinstalled.
+  const allowed = (id: string, kind: Exclude<keyof Catalog, "track">) =>
+    "detached" in c
+      ? typeof id === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)
+      : c[kind].includes(id);
+  const ids = (a: string[], kind: Exclude<keyof Catalog, "track">) =>
     Array.isArray(a) &&
     new Set(a).size === a.length &&
-    a.every((id) => allowed.includes(id));
+    a.every((id) => allowed(id, kind));
   const time = (n: number) =>
     Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000;
   if (
@@ -85,8 +94,8 @@ export function parse(raw: string, c: Catalog, importing = false): Progress {
     !only(p, Object.keys(fresh())) ||
     !only(p.settings, ["dark"]) ||
     typeof p.settings.dark !== "boolean" ||
-    !ids(p.completedLessonIds, c.lessons) ||
-    !ids(p.completedLabIds, c.labs) ||
+    !ids(p.completedLessonIds, "lessons") ||
+    !ids(p.completedLabIds, "labs") ||
     !Array.isArray(p.attempts) ||
     !p.attempts.every(
       (a) =>
@@ -96,16 +105,16 @@ export function parse(raw: string, c: Catalog, importing = false): Progress {
         (a.mode !== "assessment" || a.result !== null) &&
         (a.mode !== "interview" || a.result === null) &&
         (a.result === null
-          ? c.scenario.includes(a.questionId) &&
+          ? allowed(a.questionId, "scenario") &&
             [0, 1, 2, 3, 4, 5].includes(a.selfRating!)
-          : c.objective.includes(a.questionId) &&
+          : allowed(a.questionId, "objective") &&
             typeof a.result === "boolean" &&
             a.selfRating === undefined),
     ) ||
     !Array.isArray(p.reviewRecords) ||
     !ids(
       p.reviewRecords.map((r) => r.cardId),
-      c.cards,
+      "cards",
     ) ||
     !p.reviewRecords.every(
       (r) =>

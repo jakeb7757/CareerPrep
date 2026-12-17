@@ -1,6 +1,6 @@
 ---
 import "../style.css";
-import { courses } from "../lib/course";
+import { courses, courseCatalog } from "../lib/course";
 ---
 
 <!doctype html>
@@ -26,6 +26,9 @@ import { courses } from "../lib/course";
         </a>
         <a class="button" href="#importer">
           Import curriculum
+        </a>
+        <a class="button" href="#backup">
+          Back up or restore
         </a>
       </section>
       <p role="alert" id="notice"></p>
@@ -159,14 +162,48 @@ import { courses } from "../lib/course";
           </p>
         </div>
       </section>
+      <section
+        id="backup"
+        data-catalogs={JSON.stringify(courses.map(courseCatalog))}
+      >
+        <h2>Library backup</h2>
+        <p>
+          Save all installed packs, study history, flashcard schedules and
+          settings in one private JSON file. Built-in lessons stay on the site.
+          Their progress travels with you.
+        </p>
+        <button id="backup-save">Download library backup</button>
+        <p>
+          Keep this file private. It is unencrypted. To restore, close other
+          CareerPrep tabs and choose a backup up to 64 MiB.
+        </p>
+        <label>
+          Restore from backup
+          <input id="backup-file" type="file" accept=".json,application/json" />
+        </label>
+        <p id="backup-message" role="status"></p>
+        <div id="backup-review" hidden>
+          <h3>Review changes</h3>
+          <p id="backup-summary"></p>
+          <ul id="backup-items"></ul>
+          <p>
+            Matching records listed here will be replaced, even if your local
+            version is newer. Other tracks and history stay as they are.
+          </p>
+          <button id="backup-restore">Restore library</button>
+          <button class="quiet" id="backup-cancel">
+            Cancel restore
+          </button>
+        </div>
+      </section>
       <details>
         <summary>Using a coding agent with the repository?</summary>Ask it to
         read AGENTS.md and CONTENT_GENERATION.md to add a permanent built-in
         track. Rebuild the site for source changes only.
       </details>
       <footer>
-        Export each curriculum and its separate Progress backup before clearing
-        browser data.
+        Download a <a href="#backup">library backup</a> before clearing browser
+        data.
       </footer>
     </main>
     <script>
@@ -191,6 +228,11 @@ import { courses } from "../lib/course";
     border: 1px solid var(--line);
     border-radius: 8px;
     margin-top: 8px;
+  }
+  #backup-items {
+    overflow-wrap: anywhere;
+    max-height: 18rem;
+    overflow: auto;
   }
   section {
     scroll-margin: 14px;

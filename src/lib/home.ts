@@ -1,3 +1,5 @@
+import { backup, snapshot, previewRestore, restore } from "./snapshot";
+import type { Catalog } from "./study";
 import { change, list } from "./library";
 import { validate, encode, decode, download, type Pack } from "./pack";
 import { generate } from "./prompt";
@@ -188,3 +190,93 @@ file.onchange = () => {
   if (f) preview(f);
 };
 at("preview").onclick = () => preview(new Blob([field("raw").value.trim()]));
+
+const builtins: Catalog[] = JSON.parse(at("backup").dataset.catalogs!);
+const status = at("backup-message");
+const chooser = at("backup-file") as HTMLInputElement;
+const panel = at("backup-review");
+const apply = at("backup-restore") as HTMLButtonElement;
+const saveBackup = at("backup-save") as HTMLButtonElement;
+function resetPreview() {
+  panel.hidden = true;
+  apply.onclick = null;
+  chooser.value = "";
+  at("backup-items").replaceChildren();
+  status.textContent = "";
+}
+at("backup-cancel").onclick = resetPreview;
+saveBackup.onclick = async () => {
+  saveBackup.disabled = true;
+  try {
+    const data = await snapshot();
+    if (!data.packs.length && !data.progress.size) {
+      status.textContent =
+        "No installed packs or saved progress to back up yet.";
+      return;
+    }
+    download(
+      backup(data, builtins),
+      "careerprep-library-" + new Date().toISOString().slice(0, 10) + ".json",
+    );
+    status.textContent = "Backup prepared. Check your browser downloads.";
+  } catch (e) {
+    status.textContent = error(e);
+  } finally {
+    saveBackup.disabled = false;
+  }
+};
+chooser.onchange = async () => {
+  const selected = chooser.files?.[0];
+  resetPreview();
+  if (!selected) return;
+  chooser.disabled = true;
+  status.textContent = "Checking backup…";
+  try {
+    const before = await snapshot();
+    const next = await previewRestore(selected, before, builtins);
+    at("backup-summary").textContent =
+      new Date(next.createdAt).toLocaleString() +
+      " · Packs " +
+      next.packs.length +
+      " · Progress records " +
+      next.progress.size;
+    for (const detail of next.details) {
+      const row = document.createElement("li");
+      row.textContent = detail;
+      at("backup-items").append(row);
+    }
+    status.textContent = "";
+    panel.hidden = false;
+    apply.onclick = async () => {
+      if (
+        !confirm(
+          "Restore the listed packs and study history? Matching records will be overwritten.",
+        )
+      )
+        return;
+      resetPreview();
+      chooser.disabled = true;
+      saveBackup.disabled = true;
+      status.textContent = "Restoring library…";
+      try {
+        await restore(next, before);
+        cancel();
+        status.textContent =
+          "Library restored. Open a track to continue studying.";
+        await refresh().catch(() => {
+          status.textContent =
+            "Library restored. Reload to refresh the track list.";
+        });
+      } catch (e) {
+        status.textContent = "Restore failed. " + error(e);
+      } finally {
+        chooser.disabled = false;
+        saveBackup.disabled = false;
+      }
+    };
+  } catch (e) {
+    status.textContent = "Cannot restore this file. " + error(e);
+  } finally {
+    chooser.disabled = false;
+  }
+};

@@ -147,3 +147,192 @@ for (const track of tracks)
     await page.locator("#installed a").click();
     await expect(page.locator(".hero")).toContainText("Start lesson");
   });
+
+import { fresh } from "../src/lib/study";
+import type { Page } from "@playwright/test";
+async function exportLibrary(page: Page) {
+  const event = page.waitForEvent("download");
+  await page.locator("#backup-save").click();
+  return JSON.parse(readFileSync(await (await event).path(), "utf8"));
+}
+async function chooseBackup(page: Page, data: unknown) {
+  await page.locator("#backup-file").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+}
+test("move installed packs, schedules, preferences and retained history to another profile", async ({
+  page,
+  browser,
+}) => {
+  const sample = await decode(
+    new Blob([readFileSync("dist/library/sample.careerprep")]),
+  );
+  await page.goto("./");
+  for (const id of [sample.id, "additional"]) {
+    await page.locator("#file").setInputFiles({
+      name: "track.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ ...sample, id })),
+    });
+    await page.locator("#install").click();
+    await expect(page.locator("#message")).toContainText("Installed");
+  }
+  const state = {
+    ...fresh(),
+    completedLessonIds: [sample.lessons[0].id],
+    completedLabIds: [sample.labs[0].id],
+    settings: { dark: true },
+    attempts: [
+      {
+        questionId: sample.questions.find((q) => q.type !== "scenario")!.id,
+        timestamp: 100,
+        mode: "lesson",
+        result: true,
+      },
+    ],
+    reviewRecords: [
+      { cardId: sample.flashcards[0].id, dueAt: 123456, rating: "Good" },
+    ],
+  };
+  await page.evaluate(
+    ({ id, state, builtin, empty }) => {
+      localStorage.setItem(
+        "careerprep.pack." + id + ".v1",
+        JSON.stringify(state),
+      );
+      localStorage.setItem("careerprep.pack.removed.v1", JSON.stringify(state));
+      localStorage.setItem(
+        "careerprep." + builtin + ".v1",
+        JSON.stringify(empty),
+      );
+      localStorage.setItem("another-app", "secret");
+    },
+    { id: sample.id, state, builtin: tracks[0] ?? "previous", empty: fresh() },
+  );
+  const data = await exportLibrary(page);
+  expect(data.packs).toHaveLength(2);
+  expect(data.progress).toHaveLength(3);
+  expect(JSON.stringify(data)).not.toContain("secret");
+  const other = await browser.newPage();
+  try {
+    await other.goto(page.url());
+    await chooseBackup(other, data);
+    await expect(other.locator("#backup-summary")).toContainText("Packs 2");
+    await other.locator("#backup-cancel").click();
+    await expect(other.locator("#installed a")).toHaveCount(0);
+    await chooseBackup(other, data);
+    other.on("dialog", (d) => d.accept());
+    await other.locator("#backup-restore").click();
+    await expect(other.locator("#backup-message")).toContainText(
+      "Library restored",
+    );
+    await other.reload();
+    await expect(other.locator("#installed a")).toHaveCount(2);
+    const copy = await exportLibrary(other);
+    expect(copy.packs).toEqual(data.packs);
+    expect(copy.progress).toEqual(expect.arrayContaining(data.progress));
+    await other.locator('#installed a[href$="id=' + sample.id + '"]').click();
+    await expect(other.locator(".hero")).toContainText("1 / 1");
+    await expect(other.locator("html")).toHaveClass(/dark/);
+  } finally {
+    await other.close();
+  }
+});
+test("restore detects stale previews, rolls back on quota errors and preserves unrelated data", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.locator("#file").setInputFiles("dist/library/sample.careerprep");
+  await page.locator("#install").click();
+  await expect(page.locator("#installed a")).toBeVisible();
+  const original = await exportLibrary(page);
+  const state = fresh();
+  const data = {
+    ...original,
+    packs: [{ ...original.packs[0], id: "new-track" }],
+    progress: [
+      { track: "pack.new-track", state },
+      { track: "pack.removed", state },
+    ],
+  };
+  await chooseBackup(page, { ...data, version: 999 });
+  await expect(page.locator("#backup-message")).toContainText("Cannot restore");
+  await chooseBackup(page, data);
+  await expect(page.locator("#backup-review")).toBeVisible();
+  const dark = { ...state, settings: { dark: true } };
+  await page.evaluate(
+    (value) =>
+      localStorage.setItem(
+        "careerprep.pack.new-track.v1",
+        JSON.stringify(value),
+      ),
+    dark,
+  );
+  page.on("dialog", (d) => d.accept());
+  await page.locator("#backup-restore").click();
+  await expect(page.locator("#backup-message")).toContainText(
+    "Progress changed",
+  );
+  await chooseBackup(page, data);
+  await expect(page.locator("#backup-items")).toContainText("Replace progress");
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === "careerprep.pack.removed.v1")
+        throw new DOMException("Full", "QuotaExceededError");
+      write.call(this, k, v);
+    };
+  });
+  await page.locator("#backup-restore").click();
+  await expect(page.locator("#backup-message")).toContainText("Restore failed");
+  await page.reload();
+  const after = await exportLibrary(page);
+  expect(after.packs).toEqual(original.packs);
+  expect(after.progress).toEqual([{ track: "pack.new-track", state: dark }]);
+  await chooseBackup(page, data);
+  await page.locator("#backup-restore").click();
+  await expect(page.locator("#backup-message")).toContainText(
+    "Library restored",
+  );
+  await expect(page.locator("#installed a")).toHaveCount(2);
+});
+
+test("mobile restore confirms before replacing an installed version", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto("./");
+  await page.getByRole("link", { name: "Back up or restore" }).click();
+  await page.locator("#backup-save").click();
+  await expect(page.locator("#backup-message")).toContainText(
+    "No installed packs",
+  );
+  await page.locator("#file").setInputFiles("dist/library/sample.careerprep");
+  await page.locator("#install").click();
+  await expect(page.locator("#installed a")).toBeVisible();
+  const data = await exportLibrary(page);
+  data.packs[0].version = 2;
+  data.packs[0].name = "Restored version";
+  await chooseBackup(page, data);
+  await expect(page.locator("#backup-items")).toContainText(
+    "Replace v1 with v2",
+  );
+  expect(
+    await page
+      .locator("#backup")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  page.once("dialog", (d) => d.dismiss());
+  await page.locator("#backup-restore").click();
+  await expect(page.locator("#installed")).not.toContainText(
+    "Restored version",
+  );
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#backup-restore").click();
+  await expect(page.locator("#installed")).toContainText("Restored version");
+  await page.reload();
+  await expect(page.locator("#installed a")).toHaveCount(1);
+  await expect(page.locator("#installed")).toContainText("Restored version");
+});
