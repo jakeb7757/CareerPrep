@@ -273,6 +273,7 @@ async function open(p: Pack) {
     if (target === view) a.setAttribute("aria-current", "page");
   });
   await import("./layout");
+  body.hidden = false;
 }
 get(id)
   .then(open)
