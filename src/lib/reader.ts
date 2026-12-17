@@ -19,7 +19,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 function path(section: string, key?: string) {
   const q = new URLSearchParams({ id, view: section });
   if (key) q.set("key", key);
-  return "/library/view/?" + q;
+  return import.meta.env.BASE_URL + "library/view/?" + q;
 }
 const lessonUrl = (key: string) => path("learn", key);
 function link(text: string, href: string, parent = body) {

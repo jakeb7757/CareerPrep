@@ -77,7 +77,10 @@ import { courses } from "../lib/course";
             Cancel
           </button>
         </section>
-        <a href="/library/sample.careerprep" download>
+        <a
+          href={import.meta.env.BASE_URL + "library/sample.careerprep"}
+          download
+        >
           Download a sample pack
         </a>
       </section>

@@ -43,7 +43,7 @@ Use lowercase letters, digits and single hyphens for slugs and IDs. Use distinct
 - **flashcards.json** is an array of objects with id, lessonId, front and back. Ask one clear recall question per card.
 - **labs.json** is an array of objects with id, title, prerequisites (one lesson ID), estimatedMinutes, objective, safetyNotes, evidence (a multiline string), prompts and hints (arrays), solution, reflection and cleanup. Give enough evidence to solve the case offline. Supply progressive hints, reasoning, validation and safe cleanup.
 - **reference.json** is an array of title and body objects. Use concise plain text with line breaks for checklists, terminology, formulas and common mistakes.
-- Optional small fictional CSV or text files belong in public/resources/<slug>/. Link them from Markdown with an absolute site path such as [Download records](/resources/<slug>/records.csv). Include a usable worked subset in the lab itself. Avoid spreadsheet formulas in CSV fields.
+- Optional small fictional CSV or text files belong in public/resources/<slug>/. In lesson Markdown use a relative URL such as [Download records](../../../../resources/<slug>/records.csv) so downloads work under both a GitHub Pages project path and a Docker root URL. Include a usable worked subset in the lab itself. Avoid spreadsheet formulas in CSV fields.
 
 ## 4. Teach and verify
 

@@ -100,7 +100,7 @@ function load(id: string) {
       );
   }
   meta.benchmarkLessons.forEach(lookup);
-  const base = "/" + id;
+  const base = import.meta.env.BASE_URL + id;
   return {
     ...meta,
     id,
@@ -118,7 +118,7 @@ function load(id: string) {
 }
 export const courses = tracks.map(load);
 export function course(path: string) {
-  const found = courses.find((c) => c.id === path.split("/")[1]);
+  const found = courses.find((c) => path.startsWith(c.base + "/"));
   if (!found) throw Error("Unknown track " + path);
   return found;
 }

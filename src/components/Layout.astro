@@ -28,7 +28,7 @@ const ids = {
       Skip to content
     </a>
     <aside id="catalog" data-track={id} data-ids={JSON.stringify(ids)}>
-      <a class="brand" href="/">
+      <a class="brand" href={import.meta.env.BASE_URL}>
         <svg
           viewBox="0 0 32 34"
           width="32"
@@ -73,7 +73,7 @@ const ids = {
     </aside>
     <main id="main">
       <div class="tracks" role="navigation" aria-label="Learning tracks">
-        <a href="/">All tracks</a>
+        <a href={import.meta.env.BASE_URL}>All tracks</a>
         {courses.map((c) => (
           <a
             href={c.base + "/"}

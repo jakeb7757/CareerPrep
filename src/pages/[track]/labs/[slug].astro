@@ -5,7 +5,7 @@ import Layout from "../../../components/Layout.astro";
 
 export function getStaticPaths() {
   return tracks.flatMap((track) =>
-    course("/" + track + "/").labs.map((l) => ({
+    course(import.meta.env.BASE_URL + track + "/").labs.map((l) => ({
       params: { track, slug: l.id },
       props: { lab: l },
     })),

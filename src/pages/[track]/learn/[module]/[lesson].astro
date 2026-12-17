@@ -6,7 +6,7 @@ import Quiz from "../../../../components/Quiz.astro";
 
 export function getStaticPaths() {
   return tracks.flatMap((track) =>
-    course("/" + track + "/").lessons.map((l, i) => ({
+    course(import.meta.env.BASE_URL + track + "/").lessons.map((l, i) => ({
       params: { track, module: l.data.moduleId, lesson: l.id },
       props: { l, i },
     })),

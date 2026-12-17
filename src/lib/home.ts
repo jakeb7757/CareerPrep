@@ -63,7 +63,12 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>(
     exportPack(async () =>
       validate(
         await (
-          await fetch("/library/files/" + btn.dataset.builtin + ".json")
+          await fetch(
+            import.meta.env.BASE_URL +
+              "library/files/" +
+              btn.dataset.builtin +
+              ".json",
+          )
         ).json(),
       ),
     );
@@ -86,7 +91,7 @@ async function refresh() {
     add("p", summary(p));
     const link = add("a", "Open track →");
     link.className = "button";
-    link.href = "/library/view/?id=" + p.id;
+    link.href = import.meta.env.BASE_URL + "library/view/?id=" + p.id;
     const exp = add("button", "Export pack");
     exp.className = "quiet";
     exp.onclick = () => exportPack(async () => p);

@@ -47,11 +47,29 @@ Open [/coordinator/](http://127.0.0.1:8090/coordinator/). The sample demonstrate
 - Progress shows weak topics after three graded attempts. A readiness set uses 30 previously unanswered objectives, with a target of 24 correct. Take it before exhausting the bank. Resuming uses saved attempts. Treat scores as study aids.
 - Validate generated material against authoritative sources. Anyone with site access can inspect the content, including answer keys.
 
+## GitHub Pages
+
+The Pages workflow builds a project site at `https://<owner>.github.io/<repository>/`. Visitors can generate prompts and import packs directly in their browsers without cloning or running Docker. The published site includes all built-in tracks, public resources, and the sample download. Only publish material you intend to share publicly. Imported packs and study history stay in the browser.
+
+1. Under **Settings → Pages → Build and deployment**, choose **GitHub Actions** as the source.
+2. For a repository created from this template, opt in by adding a repository variable named `CAREERPREP_PAGES` with value `true` under **Settings → Secrets and variables → Actions → Variables**. The original `jakeb7757/CareerPrep` repository is already opted in by the workflow.
+3. Push to `main` or run **CareerPrep Pages** manually on `main`. Open the deployment URL from the Actions run after checks pass. Pull requests only run checks.
+
+For a local Pages preview, run the following in a separate shell after `npm ci`. Keep the trailing slash and use the exact capitalization of the repository name.
+
+```sh
+export CAREERPREP_SITE=https://jakeb7757.github.io
+export CAREERPREP_BASE=/CareerPrep/
+npm run build
+npm run test:e2e
+npm run preview
+```
+
 ## Storage and deployment
 
 Progress is saved separately per track in localStorage for the current browser profile, hostname, protocol and port. Clearing site data can erase it. Export JSON from each track’s Progress page before changing addresses, devices or content IDs. Import replaces that track’s progress after confirmation. Keep backup files private.
 
-Docker builds static pages with Node 24 and serves them with NGINX. No volume is needed. Use `docker compose ps` to check status and `docker compose down` to stop it. The default address is loopback. To change the port set `CAREERPREP_PORT=8091` in a local `.env` file. Use a distinct Compose project name with `docker compose -p my-study` if running multiple copies. The site has no authentication. Keep it private. You can also serve `dist/` from the root of a static host with directory indexes.
+Docker builds static pages with Node 24 and serves them with NGINX. No volume is needed. Use `docker compose ps` to check status and `docker compose down` to stop it. The default address is loopback. To change the port set `CAREERPREP_PORT=8091` in a local `.env` file. Use a distinct Compose project name with `docker compose -p my-study` if running multiple copies. Keep private curricula on a trusted network. The site has no authentication. You can also serve `dist/` from the root of a static host with directory indexes.
 
 ## Develop and test
 
