@@ -54,3 +54,16 @@ Read primary sources for technical, policy and version-specific claims. Use orig
 ## 5. Check the result
 
 Follow the verification section in AGENTS.md. Inspect every source link, recalculate numeric examples, work through the lab evidence and review the graded options independently. Confirm the track appears on the chooser, exercise one quiz and one scenario, reload progress and verify existing tracks remain independent. Fix failures at the source. Return the track path, a suggested first session, coverage, actual counts, test outcomes and unresolved assumptions.
+
+## Portable curriculum format v1
+
+For browser import use the exact JSON example in `src/lib/prompt.ts` and validation rules in `src/lib/pack.ts`. Combine track metadata with formatVersion 1, a slug id (up to 80 characters), a positive integer version, lessons (lesson fields plus id and Markdown body), questions, flashcards, labs, reference and assets (objects containing name and text). Preserve IDs across revisions and increment version. Use a separate ID for incompatible changes.
+
+A `.careerprep` file is a UTF-8 ZIP with these paths at its root.
+
+- `manifest.json` contains formatVersion, id, version, name, description, modules, benchmarkLessons and lessons without body fields.
+- `lessons/<id>.md` contains each Markdown body without front matter.
+- `questions.json`, `flashcards.json`, `labs.json` and `reference.json` each contain the corresponding array.
+- Optional `assets/` files are plain text or CSV with lowercase filenames matching the pack schema. Built-in export includes only matching files directly under the track resource directory.
+
+Keep both archive and expanded data under 8 MiB and at most 260 entries. Omit wrapper folders, hidden files, encryption and embedded media. Try a round trip through the home page and check the lessons, answers and downloads before sharing.

@@ -1,8 +1,6 @@
 ---
 import "../style.css";
 import { courses } from "../lib/course";
-const prompt =
-  "Read AGENTS.md and CONTENT_GENERATION.md. Create and verify a complete new CareerPrep track for the job description below. Preserve existing tracks.\n\nJob description:\n";
 ---
 
 <!doctype html>
@@ -10,74 +8,192 @@ const prompt =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>CareerPrep · Interview practice</title>
+    <title>CareerPrep · Track library</title>
   </head>
   <body>
     <main class="home">
       <div class="caption">CareerPrep / Interview practice</div>
-      <h1>
-        {courses.length ? "Choose a track" : "Build your first study track"}
-      </h1>
+      <h1>Track library</h1>
+      <section class="hero">
+        <small>Bring your own AI</small>
+        <h2>Turn a job posting into a study track</h2>
+        <p>
+          Build a prompt, send it to your preferred AI tool, then import its
+          curriculum here. Your study materials stay in this browser.
+        </p>
+        <a class="button" href="#create">
+          Create a prompt
+        </a>
+        <a class="button" href="#importer">
+          Import curriculum
+        </a>
+      </section>
+      <p role="alert" id="notice"></p>
+      <div class="grid" id="installed"></div>
+      {courses.length > 0 && <h2>Built-in tracks</h2>}
       <div class="grid">
         {courses.map((c) => (
           <section>
             <small>
               {c.modules.length} modules · {c.lessons.length} lessons
             </small>
-            <h2>
-              <a href={c.base + "/"}>{c.name}</a>
-            </h2>
+            <h2>{c.name}</h2>
             <p>{c.description}</p>
             <a class="button" href={c.base + "/"}>
               Open track →
             </a>
+            <button class="quiet" data-builtin={c.id}>
+              Export pack
+            </button>
           </section>
         ))}
       </div>
-      <section>
-        <h2>
-          {courses.length
-            ? "Add another track"
-            : "From a job posting to a practice interview"}
-        </h2>
+      <section id="importer">
+        <h2>Import curriculum</h2>
         <p>
-          Open your copy of this repository in a coding agent. Copy the prompt
-          below into its chat and append the job description. Remove private
-          details first.
+          Choose a .careerprep archive or curriculum JSON file up to 8 MiB. You
+          can preview before saving. Only use trusted sources.
         </p>
-        <pre id="prompt">{prompt}</pre>
-        <button>Copy prompt</button>
-        <span role="status"></span>
-        <p>
-          When the agent finishes, run <code>docker compose up -d --build</code>{" "}
-          in the project directory and refresh this page. Your new lessons,
-          practice questions and labs will appear here.
-        </p>
+        <label>
+          Choose file{" "}
+          <input type="file" id="file" accept=".careerprep,.zip,.json" />
+        </label>
+        <details>
+          <summary>Paste JSON instead</summary>
+          <textarea
+            id="raw"
+            aria-label="Curriculum JSON"
+            autocomplete="off"
+          ></textarea>
+          <button id="preview">Preview JSON</button>
+        </details>
+        <p role="status" id="message"></p>
+        <section id="review" hidden>
+          <h3></h3>
+          <p></p>
+          <p></p>
+          <button id="install">Install track</button>{" "}
+          <button class="quiet" id="cancel">
+            Cancel
+          </button>
+        </section>
+        <a href="/library/sample.careerprep" download>
+          Download a sample pack
+        </a>
       </section>
-      <footer>Self-hosted · Study progress stays in this browser</footer>
+      <section id="create">
+        <h2>Create a prompt</h2>
+        <p>
+          Remove sensitive details first. Nothing is sent or saved by this form.
+          Review the prompt before sharing it with your AI tool.
+        </p>
+        <form autocomplete="off">
+          <label>
+            Job description
+            <textarea
+              required
+              name="jobDescription"
+              maxlength="40000"
+              placeholder="Paste the role and responsibilities here"
+            ></textarea>
+          </label>
+          <div class="grid">
+            <label>
+              Current experience
+              <input name="experience" placeholder="e.g. Two years in retail" />
+            </label>
+            <label>
+              Existing skills
+              <input name="skills" placeholder="e.g. Scheduling, Excel" />
+            </label>
+            <label>
+              Interview date
+              <input type="date" name="interviewDate" />
+            </label>
+            <label>
+              Minutes per day
+              <input
+                type="number"
+                name="minutesPerDay"
+                min="1"
+                max="1440"
+                value="30"
+              />
+            </label>
+            <label>
+              Technical depth
+              <select name="depth">
+                <option>Foundational</option>
+                <option selected>Intermediate</option>
+                <option>Advanced</option>
+              </select>
+            </label>
+            <label>
+              Priority topics
+              <input
+                name="priorities"
+                placeholder="Skills you want to practice"
+              />
+            </label>
+          </div>
+          <button>Generate prompt</button>{" "}
+          <button type="reset" class="quiet">
+            Clear
+          </button>
+        </form>
+        <div id="output" hidden>
+          <label>
+            Review prompt<textarea id="prompt" rows="12"></textarea>
+          </label>
+          <button id="copy">Copy prompt</button>
+          <button class="quiet" id="save">
+            Download prompt
+          </button>
+          <span role="status" id="copied"></span>
+          <p>
+            Paste into your AI tool, then{" "}
+            <a href="#importer">import its file or JSON response</a>.
+          </p>
+        </div>
+      </section>
+      <details>
+        <summary>Using a coding agent with the repository?</summary>Ask it to
+        read AGENTS.md and CONTENT_GENERATION.md to add a permanent built-in
+        track. Rebuild the site for source changes only.
+      </details>
+      <footer>
+        Export each curriculum and its separate Progress backup before clearing
+        browser data.
+      </footer>
     </main>
     <script>
-      document.querySelector("button")!.onclick = async () => {
-        const status = document.querySelector("[role=status]")!;
-        try {
-          await navigator.clipboard.writeText(
-            document.querySelector("pre")!.textContent!,
-          );
-          status.textContent = "Copied";
-        } catch {
-          status.textContent = "Select the prompt above and copy it manually.";
-        }
-      };
+      import "../lib/home";
     </script>
   </body>
 </html>
 <style>
   .home {
     margin: auto;
-    max-width: 920px;
-    padding: 8vh 5vw;
+    max-width: 1020px;
+    padding: 6vh 5vw;
   }
-  pre {
-    white-space: pre-wrap;
+  .grid {
+    column-gap: 14px;
+  }
+  input:not([type="file"]) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+  section {
+    scroll-margin: 14px;
+  }
+  .home :global(.quiet) {
+    background: var(--bg);
+    color: var(--accent);
   }
 </style>

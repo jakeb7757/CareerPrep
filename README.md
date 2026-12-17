@@ -1,8 +1,17 @@
 # CareerPrep
 
-Build an interview study site from a job description using your own coding agent. Start with an empty workspace and add as many roles as you want. The generated site runs independently of the agent. It uses no AI API, server accounts or database.
+Turn a job posting into an interview study track using your own AI tool. CareerPrep is a static site with no AI service, account or backend.
 
-## Create your first track
+## Install a portable track
+
+1. In your clone run `docker compose up -d --build --wait` and open [CareerPrep](http://127.0.0.1:8090/). To try the study tools immediately, download the sample pack on the home page and import it.
+2. Select **Create a prompt**. Enter the job description and study preferences. Generate the prompt and copy or download it. CareerPrep processes this locally. Remove private details before sharing with your AI provider.
+3. Give the prompt to your preferred AI. Under **Import curriculum**, choose the returned `.careerprep` archive or JSON file, or paste the raw JSON. Check the preview and select **Install track**. No rebuild is needed. If validation fails, send the error and file back to the author for correction. Review sources and answers yourself since validation checks structure and references, not factual accuracy.
+4. Use **Export pack** to share a curriculum. To move your own learning history too, back it up separately from **Progress** and restore it after installing the pack.
+
+Installed packs use IndexedDB and progress uses local storage. Both are specific to the browser profile and site address, including port. Clearing site data can erase both. Removing a pack retains its progress for reinstallation. A higher version with the same ID can replace a pack when saved progress is compatible. Built-in tracks and imported copies have independent progress.
+
+## Build a track into the site with a coding agent
 
 1. Select **Use this template → Create a new repository** on GitHub. Choose a private repository for personal material. Clone your copy and open it in a coding agent.
 2. Paste the prompt below into the agent chat, then append the job posting. Remove private information first.
@@ -15,7 +24,7 @@ Build an interview study site from a job description using your own coding agent
    docker compose up -d --build --wait
    ```
 
-4. Open [CareerPrep](http://127.0.0.1:8090/). Before content generation the home page shows setup instructions. After generation, rebuild and refresh to see the new track.
+4. Open [CareerPrep](http://127.0.0.1:8090/). Rebuild after each change to built-in tracks.
 
 Repeat with another job description for an independent study track. Each directory under `src/content/tracks/` supplies its own modules, Markdown lessons, practice bank, interview scenarios, flashcards, labs and reference. See [the authoring guide](CONTENT_GENERATION.md) for the full contract.
 

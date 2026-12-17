@@ -49,7 +49,13 @@ function load(id: string) {
       const module = modules.find((m) => m.id === data.moduleId);
       if (!module || !doc.rawContent().trim())
         throw Error(path + " · unknown module or empty lesson");
-      return { id: key, data, Content: doc.Content, order: module.order };
+      return {
+        id: key,
+        data,
+        Content: doc.Content,
+        body: doc.rawContent(),
+        order: module.order,
+      };
     })
     .sort((a, b) => a.order - b.order || a.data.order - b.data.order);
   for (const m of modules) {

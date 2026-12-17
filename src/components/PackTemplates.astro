@@ -1,0 +1,147 @@
+<template id="tpl-quiz">
+  <section id="quiz">
+    <form id="setup">
+      <label>
+        Topic
+        <select name="topic">
+          <option value="">All modules</option>
+        </select>
+      </label>
+
+      <label>
+        Session
+        <select name="kind">
+          <option value="objective">Objective questions</option>
+          <option value="missed">Missed questions</option>
+          <option value="assessment">
+            Readiness · 30 fresh mixed questions
+          </option>
+          <option value="scenario">Interview scenarios</option>
+        </select>
+      </label>
+      <label>
+        Length
+        <select name="size">
+          {[5, 10, 1, 30].map((n) => (
+            <option>{n}</option>
+          ))}
+          <option value="9999">Entire set</option>
+        </select>
+      </label>
+      <label>
+        Answer timer per question
+        <select name="seconds">
+          <option value="0">Untimed</option>
+          <option value="60">1 minute</option>
+          <option value="120">2 minutes</option>
+          <option value="180">3 minutes</option>
+        </select>
+      </label>
+      <button>Start practice</button>
+      <p role="status" id="notice"></p>
+    </form>
+    <form hidden id="answer">
+      <small id="number"></small> <span id="timer" role="timer"></span>
+      <h2 tabindex="-1" id="prompt"></h2>
+      <div id="choices"></div>
+      <button id="submit">Check answer</button>
+    </form>
+    <div id="feedback" aria-live="polite"></div>
+    <button hidden id="next">
+      Next question
+    </button>
+  </section>
+</template>
+<template id="tpl-deck">
+  <p>
+    Recall the answer first. Ratings schedule the next review from now,
+    including when you review ahead.
+  </p>
+  <section id="deck">
+    <small id="queue"></small>
+    <h2 id="front" tabindex="-1"></h2>
+    <button id="reveal">Reveal answer</button>
+    <div id="back" hidden>
+      <p></p>
+      {["Again · 10 min", "Hard · 1 day", "Good · 3 days", "Easy · 7 days"].map(
+        (t) => (
+          <button data-rating={t.split(" ")[0]}>{t}</button>
+        ),
+      )}
+    </div>
+    <button id="ahead" hidden>
+      Review ahead
+    </button>
+  </section>
+</template>
+<template id="tpl-backup">
+  <section>
+    <h2>Progress backup</h2>
+    <p>
+      Browser data is local to this profile and address. Import replaces only
+      this track’s progress after confirmation. Maximum file size 2 MiB.
+    </p>
+    <button id="export">Export JSON</button>
+    <label>
+      Import JSON <input type="file" accept=".json" id="import" />
+    </label>
+    <button class="secondary" id="reset">
+      Reset progress
+    </button>
+    <p role="alert" id="error"></p>
+  </section>
+</template>
+<template id="tpl-results">
+  <div class="grid" id="results">
+    <section>
+      <h2>Study record</h2>
+      <div id="scores"></div>
+      <a id="reviews"></a>
+    </section>
+    <section>
+      <h2>Topic accuracy</h2>
+      <div id="weak" data-full="yes"></div>
+      <p>
+        Below 80% across at least three objective attempts, including repeats.
+      </p>
+    </section>
+  </div>
+  <section>
+    <h2>Recent results</h2>
+    <div id="recent"></div>
+  </section>
+</template>
+<template id="tpl-benchmark">
+  <section id="benchmark">
+    <h2>Readiness check</h2>
+    <p>
+      A personal study benchmark. This does not predict hiring or certify
+      competence. The scenario scores are your own assessments.
+    </p>
+    <div id="targets"></div>
+    <p id="sample"></p>
+    <a data-path="practice?mode=assessment">
+      Start or resume a fresh mixed assessment →
+    </a>
+    <p>
+      <a data-path="interview?mode=benchmark">
+        Rehearse the benchmark scenarios →
+      </a>
+    </p>
+  </section>
+  <section>
+    <h2>Review queue</h2>
+    <p>
+      <a data-path="flashcards">Review flashcards →</a> ·{" "}
+      <a data-path="practice?mode=missed">Retry missed questions →</a>
+    </p>
+    <details>
+      <summary>Card schedule</summary>
+      <div id="schedule"></div>
+    </details>
+    <details>
+      <summary>Lab checklist</summary>
+      <div id="checklist"></div>
+    </details>
+  </section>
+</template>

@@ -8,3 +8,7 @@
 !public/**
 !src/
 !src/**
+
+!examples/
+!examples/coordinator/
+!examples/coordinator/**

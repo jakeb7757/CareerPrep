@@ -1,0 +1,52 @@
+---
+import "../../style.css";
+import PackTemplates from "../../components/PackTemplates.astro";
+import { links } from "../../lib/nav";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CareerPrep · Study</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <aside id="catalog">
+      <a class="brand" href="/">
+        CareerPrep
+      </a>
+      <nav>
+        {links.map(([path, label, icon]) => (
+          <a data-path={path.replaceAll("/", "") || "overview"}>
+            <svg
+              width="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d={icon} />
+            </svg>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <button id="theme">Dark mode</button>
+    </aside>
+    <main id="main">
+      <a href="/">← Library</a>
+      <div id="warning" role="alert"></div>
+      <div class="caption" id="track"></div>
+      <h1>Opening track…</h1>
+      <div id="content"></div>
+      <PackTemplates />
+    </main>
+    <script>
+      import "../../lib/reader";
+    </script>
+  </body>
+</html>

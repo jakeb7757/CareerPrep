@@ -69,3 +69,92 @@ test("a fresh set needs thirty distinct first attempts", () => {
   ).toEqual(["x", "y"]);
   expect(due("Again", 0)).toBe(600000);
 });
+import { validate, encode, decode } from "../src/lib/pack";
+import { ZipWriter, BlobWriter, TextReader } from "@zip.js/zip.js";
+const pack = {
+  ...track,
+  formatVersion: 1,
+  version: 1,
+  id: "planner",
+  questions: example,
+  flashcards: deck,
+  labs: exercises,
+  reference: notes,
+  lessons: [
+    {
+      id: "ownership",
+      title: "Explain",
+      body: "## Interview",
+      moduleId: "communication",
+      order: 1,
+      estimatedMinutes: 2,
+      objectives: ["Show contribution"],
+      sources: [
+        { title: "Guide", verified: "2026-12-16", href: "https://example.org" },
+      ],
+    },
+  ],
+  assets: [{ name: "counts.csv", text: "team,n\nA,1" }],
+};
+test("curriculum JSON and ZIP round trip preserve the lesson and assets", async () => {
+  const p = await decode(new Blob([JSON.stringify(pack)]));
+  expect(await decode(await encode(p))).toEqual(p);
+});
+test("reject bad links, assets, keys, versions and incomplete tracks", () => {
+  for (const patch of [
+    { formatVersion: 2 },
+    { version: 0 },
+    { benchmarkLessons: ["absent"] },
+    { questions: [example[0]] },
+    { assets: [{ name: "../file.html", text: "X" }] },
+    {
+      lessons: [
+        {
+          ...pack.lessons[0],
+          sources: [
+            { ...pack.lessons[0].sources[0], href: "javascript:alert(1)" },
+          ],
+        },
+      ],
+    },
+  ])
+    expect(() => validate({ ...pack, ...patch })).toThrow();
+});
+test("reject oversized and unexpected ZIP entries", async () => {
+  await expect(decode(new Blob([new Uint8Array(8388609)]))).rejects.toThrow(
+    /8 MiB/,
+  );
+  for (const path of [
+    "../manifest.json",
+    "assets/test.html",
+    "lessons/script.js",
+  ]) {
+    const writer = new ZipWriter(new BlobWriter(), {
+      level: 0,
+      useWebWorkers: false,
+    });
+    await writer.add(path, new TextReader("content"));
+    await expect(decode(await writer.close())).rejects.toThrow();
+  }
+});
+test("read a deflated pack produced outside the app", async () => {
+  const { questions, flashcards, labs, reference, assets, lessons, ...info } =
+    pack;
+  const [{ body, ...lesson }] = lessons;
+  const writer = new ZipWriter(new BlobWriter(), {
+    level: 6,
+    useWebWorkers: false,
+  });
+  for (const [key, value] of Object.entries({
+    manifest: { ...info, lessons: [lesson] },
+    questions,
+    flashcards,
+    labs,
+    reference,
+  })) {
+    await writer.add(key + ".json", new TextReader(JSON.stringify(value)));
+  }
+  await writer.add("lessons/ownership.md", new TextReader(body));
+  await writer.add("assets/counts.csv", new TextReader(assets[0].text));
+  expect(await decode(await writer.close())).toEqual(validate(pack));
+});
